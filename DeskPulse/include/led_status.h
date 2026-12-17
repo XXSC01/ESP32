@@ -3,6 +3,7 @@
 
 #include <Arduino.h>
 #include <Adafruit_NeoPixel.h>
+#include "config.h"
 
 enum class StatusLevel : uint8_t {
     Comfort = 0,      // green
@@ -18,7 +19,7 @@ public:
     void update();
 
 private:
-    Adafruit_NeoPixel pixels_;
+    Adafruit_NeoPixel pixels_{NEOPIXEL_COUNT, PIN_NEOPIXEL, NEOPIXEL_TYPE};
     StatusLevel current_ = StatusLevel::Comfort;
     unsigned long lastUpdate_ = 0;
     bool breathe_ = false;
