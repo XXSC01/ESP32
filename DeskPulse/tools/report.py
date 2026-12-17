@@ -21,11 +21,12 @@ def load(path: str):
     rows = []
     with open(path, newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
-        for r in reader:
+        for raw_row in reader:
             try:
-                temp = float(r["temp_c"])
-                hum = float(r["humidity"])
-                lux = float(r["light_lux"])
+                row = {key: (value or "").strip() for key, value in raw_row.items()}
+                temp = float(row["temp_c"])
+                hum = float(row["humidity"])
+                lux = float(row["light_lux"])
                 # Firmware emits "nan" for failed sensors; drop those samples
                 # so averages/min/max are not poisoned by NaN.
                 if math.isnan(temp) or math.isnan(hum) or math.isnan(lux):
@@ -34,8 +35,8 @@ def load(path: str):
                     "temp_c": temp,
                     "humidity": hum,
                     "light_lux": lux,
-                    "level": int(r["level"]),
-                    "focus": int(r["focus"]),
+                    "level": int(row["level"]),
+                    "focus": int(row["focus"]),
                 })
             except (ValueError, KeyError):
                 continue
