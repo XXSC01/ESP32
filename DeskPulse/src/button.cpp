@@ -4,25 +4,30 @@
 void ButtonHandler::begin() {
     pinMode(PIN_BUTTON, INPUT_PULLUP);
     lastState_ = digitalRead(PIN_BUTTON);
+    stableState_ = lastState_;
+    lastChange_ = millis();
+    waitingRelease_ = false;
 }
 
 bool ButtonHandler::pressed() {
-    int state = digitalRead(PIN_BUTTON);
+    int raw = digitalRead(PIN_BUTTON);
     unsigned long now = millis();
 
-    if (state != lastState_) {
-        if (now - lastChange_ >= BUTTON_DEBOUNCE_MS) {
-            lastChange_ = now;
-            lastState_ = state;
-        }
+    // Track raw changes; only accept a new stable state after debounce.
+    if (raw != lastState_) {
+        lastState_ = raw;
+        lastChange_ = now;
+    }
+    if (now - lastChange_ >= BUTTON_DEBOUNCE_MS && lastState_ != stableState_) {
+        stableState_ = lastState_;
     }
 
     // Active-low: press pulls to LOW. Confirm on release after press.
-    if (state == LOW && !waitingRelease_) {
+    if (stableState_ == LOW && !waitingRelease_) {
         waitingRelease_ = true;
         return false;
     }
-    if (state == HIGH && waitingRelease_) {
+    if (stableState_ == HIGH && waitingRelease_) {
         waitingRelease_ = false;
         return true;
     }
