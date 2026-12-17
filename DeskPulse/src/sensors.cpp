@@ -1,14 +1,16 @@
 #include "sensors.h"
 #include "config.h"
+#include <Wire.h>
 #include <DHT.h>
-#include <Adafruit_BH1750.h>
+#include <BH1750.h>
 
 static DHT dht(PIN_DHT, DHT_TYPE);
-static Adafruit_BH1750 bh1750;
+static BH1750 bh1750(BH1750_ADDR);
 
 void Sensors::begin() {
     dht.begin();
-    if (!bh1750.begin(BH1750_ADDR)) {
+    // Wire is already initialized in setup() before this call.
+    if (!bh1750.begin(BH1750::CONTINUOUS_HIGH_RES_MODE, BH1750_ADDR, &Wire)) {
         Serial.println("[Sensors] BH1750 init failed; light readings will be invalid.");
     }
     initialized_ = true;
@@ -39,8 +41,9 @@ void Sensors::read(SensorData &out) {
         out.humOk = false;
     }
 
-    float lux;
-    if (bh1750.readLightLevel(lux)) {
+    // claws/BH1750 returns lux on success; -1.0 = no valid reading, -2.0 = not configured.
+    float lux = bh1750.readLightLevel();
+    if (lux >= 0.0f) {
         out.lightLux = lux;
         out.lightOk = true;
     } else {
