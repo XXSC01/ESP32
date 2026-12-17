@@ -2,7 +2,7 @@
 #include "config.h"
 
 void LedStatus::begin() {
-    pixels_.begin(NEOPIXEL_COUNT, PIN_NEOPIXEL, NEOPIXEL_TYPE);
+    pixels_.begin();
     pixels_.clear();
     pixels_.show();
 }
