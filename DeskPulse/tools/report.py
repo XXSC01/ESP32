@@ -10,6 +10,7 @@ Usage:
 
 import argparse
 import csv
+import math
 import statistics
 from collections import Counter
 
@@ -22,10 +23,17 @@ def load(path: str):
         reader = csv.DictReader(f)
         for r in reader:
             try:
+                temp = float(r["temp_c"])
+                hum = float(r["humidity"])
+                lux = float(r["light_lux"])
+                # Firmware emits "nan" for failed sensors; drop those samples
+                # so averages/min/max are not poisoned by NaN.
+                if math.isnan(temp) or math.isnan(hum) or math.isnan(lux):
+                    continue
                 rows.append({
-                    "temp_c": float(r["temp_c"]),
-                    "humidity": float(r["humidity"]),
-                    "light_lux": float(r["light_lux"]),
+                    "temp_c": temp,
+                    "humidity": hum,
+                    "light_lux": lux,
                     "level": int(r["level"]),
                     "focus": int(r["focus"]),
                 })
