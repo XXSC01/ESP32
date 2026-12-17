@@ -44,7 +44,7 @@ void LedStatus::update() {
     // Simple sine-breathing on brightness.
     float phase = (now % 2000UL) / 2000.0f * 2.0f * PI;
     float factor = 0.35f + 0.65f * (0.5f + 0.5f * sin(phase));
-    uint8_t r = (uint8_t)((pixels_.Color(base >> 16, 0, 0) >> 16) * factor);
+    uint8_t r = (uint8_t)(((base >> 16) & 0xFF) * factor);
     uint8_t g = (uint8_t)(((base >> 8) & 0xFF) * factor);
     uint8_t b = (uint8_t)((base & 0xFF) * factor);
     render(pixels_.Color(r, g, b));
