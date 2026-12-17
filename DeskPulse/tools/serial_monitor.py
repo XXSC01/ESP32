@@ -16,6 +16,7 @@ Optional:
 
 import argparse
 import csv
+import os
 import sys
 from datetime import datetime
 
@@ -55,9 +56,13 @@ def main():
 
     out_file = None
     if args.log:
+        # Only write the header when the log is new or empty, so appending
+        # across runs does not insert duplicate header rows.
+        need_header = not os.path.exists(args.log) or os.path.getsize(args.log) == 0
         out_file = open(args.log, "a", newline="", encoding="utf-8")
         writer = csv.writer(out_file)
-        writer.writerow(["time", "temp_c", "humidity", "light_lux", "level", "focus"])
+        if need_header:
+            writer.writerow(["time", "temp_c", "humidity", "light_lux", "level", "focus"])
 
     with serial.Serial(args.port, args.baud, timeout=1) as ser:
         print(f"Listening on {args.port} @ {args.baud} ... (Ctrl+C to stop)")
