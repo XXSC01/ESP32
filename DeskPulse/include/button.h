@@ -11,6 +11,7 @@ public:
 
 private:
     int lastState_ = HIGH;
+    int stableState_ = HIGH;
     unsigned long lastChange_ = 0;
     bool waitingRelease_ = false;
 };
