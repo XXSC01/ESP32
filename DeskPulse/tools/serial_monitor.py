@@ -30,7 +30,7 @@ LEVEL_TEXT = {0: "COMFORT", 1: "MINOR_OFF", 2: "MAJOR_OFF", 3: "FOCUS"}
 
 
 def parse_line(line: str):
-    parts = line.strip().split(",")
+    parts = [p.strip() for p in line.strip().split(",")]
     if len(parts) != 5:
         return None
     try:
