@@ -99,7 +99,7 @@ void loop() {
     panel.render(motion.mode(), cmd, imuReading, ultrasonic, safety.state());
 
     // CSV-like telemetry: mode, pitch, roll, distance, left, right, fault.
-    Serial.print(motion.mode());
+    Serial.print((int)motion.mode());
     Serial.print(',');
     Serial.print(imuReading.pitch, 2);
     Serial.print(',');
