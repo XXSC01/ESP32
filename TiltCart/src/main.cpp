@@ -78,8 +78,9 @@ void loop() {
     float distance = ultrasonic.readDistanceCm();
     (void)distance;
 
-    bool brakePressed = brakeButton.pressed();
-    safety.update(imuReading, ultrasonic, brakePressed);
+    // E-stop stays active while the button is held; release clears it.
+    bool brakeHeld = brakeButton.isHeld();
+    safety.update(imuReading, ultrasonic, brakeHeld);
 
     if (calibButton.pressed()) {
         motion.setMode(CartMode::Calibration);
@@ -88,7 +89,7 @@ void loop() {
     if (modeButton.pressed()) {
         cycleMode();
     }
-    if (brakePressed) {
+    if (brakeHeld) {
         motion.brake();
         safety.requestBrake();
     }

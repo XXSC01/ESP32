@@ -25,34 +25,29 @@ void MotorChannel::command(MotorCommand cmd, uint16_t duty) {
     command_ = cmd;
     duty = clampDuty(duty);
 
+    // LEDC owns these pins after begin(); drive direction with ledcWrite only:
+    // one pin receives PWM, the other stays low. Brake holds both pins high.
     switch (cmd) {
         case MotorCommand::Forward:
-            digitalWrite(pinA_, HIGH);
-            digitalWrite(pinB_, LOW);
-            writeDuty(duty);
+            ledcWrite(pinA_, duty);
+            ledcWrite(pinB_, 0);
             break;
         case MotorCommand::Reverse:
-            digitalWrite(pinA_, LOW);
-            digitalWrite(pinB_, HIGH);
-            writeDuty(duty);
+            ledcWrite(pinA_, 0);
+            ledcWrite(pinB_, duty);
             break;
         case MotorCommand::Brake:
-            digitalWrite(pinA_, HIGH);
-            digitalWrite(pinB_, HIGH);
-            writeDuty(MOTOR_MAX_DUTY);
+            ledcWrite(pinA_, (1 << MOTOR_PWM_RESOLUTION) - 1);
+            ledcWrite(pinB_, (1 << MOTOR_PWM_RESOLUTION) - 1);
             break;
         case MotorCommand::Coast:
-            digitalWrite(pinA_, LOW);
-            digitalWrite(pinB_, LOW);
-            writeDuty(0);
-            break;
         case MotorCommand::Stop:
         default:
-            digitalWrite(pinA_, LOW);
-            digitalWrite(pinB_, LOW);
-            writeDuty(0);
+            ledcWrite(pinA_, 0);
+            ledcWrite(pinB_, 0);
             break;
     }
+    duty_ = duty;
 }
 
 void MotorDriver::begin() {
