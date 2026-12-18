@@ -52,11 +52,9 @@ MotionCommand MotionController::cruise(const UltrasonicSensor &ultrasonic) {
     unsigned long now = millis();
 
     if (ultrasonic.obstacleDetected()) {
-        if (!avoiding_) {
-            avoiding_ = true;
-            avoidStartedAt_ = now;
-        }
-    } else if (now - avoidStartedAt_ > AVOID_TURN_MS) {
+        avoiding_ = true;
+        avoidStartedAt_ = now;
+    } else if (avoiding_ && now - avoidStartedAt_ > AVOID_TURN_MS) {
         avoiding_ = false;
     }
 

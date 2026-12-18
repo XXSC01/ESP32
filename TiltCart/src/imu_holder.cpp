@@ -51,6 +51,11 @@ ImuReading ImuHolder::read() {
     float axG = accel.acceleration.x / 9.80665f;
     float ayG = accel.acceleration.y / 9.80665f;
     float azG = accel.acceleration.z / 9.80665f;
+    float gravityLength = sqrtf(axG * axG + ayG * ayG + azG * azG);
+    if (gravityLength < 0.5f || gravityLength > 1.5f) {
+        result.valid = false;
+        return result;
+    }
 
     result.pitch = atan2(axG, azG) * 180.0f / PI - zeroPitch_;
     result.roll = atan2(ayG, azG) * 180.0f / PI - zeroRoll_;

@@ -2,10 +2,12 @@
 #define IMU_HOLDER_H
 
 #include <Arduino.h>
+#include <Adafruit_MPU6050.h>
+#include <Adafruit_Sensor.h>
 
 struct ImuReading {
-    float pitch = 0.0f;      // forward/backward tilt, degrees
-    float roll = 0.0f;       // left/right tilt, degrees
+    float pitch = 0.0f;
+    float roll = 0.0f;
     bool valid = false;
     unsigned long readAt = 0;
 };
@@ -15,7 +17,6 @@ public:
     bool begin();
     ImuReading read();
     void calibrateZero();
-    bool sensorOk() const { return sensorOk_; }
 
 private:
     bool sensorOk_ = false;

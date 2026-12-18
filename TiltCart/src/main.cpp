@@ -94,6 +94,7 @@ void loop() {
     }
 
     MotionCommand cmd = motion.update(imuReading, ultrasonic);
+    beep(safety.state().anyFault() || ultrasonic.obstacleDetected());
     panel.render(motion.mode(), cmd, imuReading, ultrasonic, safety.state());
 
     // CSV-like telemetry: mode, pitch, roll, distance, left, right, fault.

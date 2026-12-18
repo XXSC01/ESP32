@@ -3,8 +3,9 @@
 
 #include <Arduino.h>
 #include "motion_controller.h"
-#include "safety_monitor.h"
+#include "imu_holder.h"
 #include "ultrasonic.h"
+#include "safety_monitor.h"
 
 class DisplayPanel {
 public:
@@ -13,8 +14,10 @@ public:
                 const UltrasonicSensor &ultrasonic, const SafetyState &safety);
 
 private:
+#if USE_OLED
     bool initialized_ = false;
-    uint32_t lastRenderSecond_ = UINT32_MAX;
+    unsigned long lastRenderSecond_ = 0;
+#endif
 };
 
 #endif // DISPLAY_UI_H

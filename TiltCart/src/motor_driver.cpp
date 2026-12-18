@@ -5,21 +5,20 @@ static uint16_t clampDuty(uint16_t duty) {
     return duty > MOTOR_MAX_DUTY ? MOTOR_MAX_DUTY : duty;
 }
 
-void MotorChannel::begin(uint8_t pinA, uint8_t pinB, uint8_t pwmChannel) {
+void MotorChannel::begin(uint8_t pinA, uint8_t pinB) {
     pinA_ = pinA;
     pinB_ = pinB;
-    pwmChannel_ = pwmChannel;
     pinMode(pinA_, OUTPUT);
     pinMode(pinB_, OUTPUT);
-    ledcSetup(pwmChannel_, MOTOR_PWM_FREQ, MOTOR_PWM_RESOLUTION);
-    ledcAttachPin(pinA_, pwmChannel_);
-    ledcAttachPin(pinB_, pwmChannel_);
+    ledcAttach(pinA_, MOTOR_PWM_FREQ, MOTOR_PWM_RESOLUTION);
+    ledcAttach(pinB_, MOTOR_PWM_FREQ, MOTOR_PWM_RESOLUTION);
     writeDuty(0);
 }
 
 void MotorChannel::writeDuty(uint16_t duty) {
     duty_ = clampDuty(duty);
-    ledcWrite(pwmChannel_, duty_);
+    ledcWrite(pinA_, duty_);
+    ledcWrite(pinB_, duty_);
 }
 
 void MotorChannel::command(MotorCommand cmd, uint16_t duty) {
@@ -57,8 +56,8 @@ void MotorChannel::command(MotorCommand cmd, uint16_t duty) {
 }
 
 void MotorDriver::begin() {
-    left_.begin(MOTOR_LEFT_A_PIN, MOTOR_LEFT_B_PIN, 0);
-    right_.begin(MOTOR_RIGHT_A_PIN, MOTOR_RIGHT_B_PIN, 1);
+    left_.begin(MOTOR_LEFT_A_PIN, MOTOR_LEFT_B_PIN);
+    right_.begin(MOTOR_RIGHT_A_PIN, MOTOR_RIGHT_B_PIN);
 }
 
 int16_t clampSpeed(int16_t value) {
