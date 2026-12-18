@@ -25,22 +25,9 @@ void DisplayPanel::begin() {
 #endif
 }
 
-static const char *stateText(ChannelState state) {
-    switch (state) {
-        case ChannelState::On:     return "ON ";
-        case ChannelState::Off:    return "OFF";
-        case ChannelState::Done:   return "DONE";
-        default:                   return "IDLE";
-    }
-}
-
-void DisplayPanel::render(const RelayChannel channels[4], const char *wifiStatus) {
+void DisplayPanel::render(RelayChannel channels[4], const String &wifiStatus) {
 #if USE_OLED
     if (!initialized_) return;
-
-    uint32_t second = millis() / 1000;
-    if (second == lastRenderSecond_) return;
-    lastRenderSecond_ = second;
 
     oled.clearDisplay();
     oled.setCursor(0, 0);
@@ -48,20 +35,16 @@ void DisplayPanel::render(const RelayChannel channels[4], const char *wifiStatus
     oled.println(wifiStatus);
 
     for (uint8_t i = 0; i < 4; i++) {
-        const RelayChannel &ch = channels[i];
         oled.setCursor(0, 16 + i * 12);
-        oled.print(F("CH"));
         oled.print(i + 1);
+        oled.print(F(":"));
+        oled.print(channels[i].outputOn() ? F("ON") : F("OFF"));
         oled.print(F(" "));
-        oled.print(stateText(ch.state()));
-        oled.print(F(" cyc "));
-        oled.print(ch.completedCycles());
-        if (ch.outputOn()) {
-            oled.print(F(" "));
-            oled.print(ch.remainingMs() / 1000);
-            oled.print(F("s"));
-        }
+        oled.print(channels[i].completedCycles());
     }
     oled.display();
+#else
+    (void)channels;
+    (void)wifiStatus;
 #endif
 }

@@ -1,89 +1,91 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RelayPulse 四路脉冲控制器</title>
-<style>
-  :root { color-scheme: light; }
-  body { margin:0; background:#f3f5f7; font-family:system-ui,-apple-system,Segoe UI,sans-serif; color:#1d2733; }
-  main { max-width:920px; margin:24px auto; padding:0 16px; }
-  h1 { font-size:22px; margin:0 0 6px; }
-  .sub { color:#5b6673; font-size:14px; margin-bottom:18px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; }
-  .card { background:#fff; border:1px solid #e1e7ec; border-radius:14px; padding:14px; box-shadow:0 1px 3px rgba(20,40,60,.08); }
-  .card h2 { margin:0 0 10px; font-size:17px; }
-  label { display:block; font-size:13px; color:#46525f; margin:8px 0 3px; }
-  input,select { width:100%; box-sizing:border-box; padding:8px; border:1px solid #c9d2d9; border-radius:8px; background:#fff; }
-  .row { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
-  button { border:0; border-radius:9px; padding:9px 12px; background:#2374ab; color:#fff; cursor:pointer; font-size:14px; }
-  button.secondary { background:#5d6b78; }
-  button.danger { background:#b84a4a; }
-  .state { font-weight:700; margin-top:8px; }
-  .on { color:#1d8a4e; } .off { color:#66727d; } .done { color:#8a651d; }
-  .footer { margin-top:18px; font-size:12px; color:#68737e; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RelayPulse</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #101418; color: #e7eef2; font-family: system-ui, sans-serif; }
+    main { max-width: 980px; margin: 0 auto; padding: 20px; }
+    h1 { margin: 0 0 16px; font-size: 24px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .card { background: #1b2229; border: 1px solid #303b44; border-radius: 14px; padding: 14px; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    label { font-size: 13px; color: #b8c7cf; }
+    input, select, button { border: 1px solid #3b4852; background: #242d34; color: #e7eef2; border-radius: 8px; padding: 8px; }
+    button { cursor: pointer; }
+    button:hover { background: #2f3b44; }
+    .status { font-weight: 700; }
+    .ON { color: #7ee787; }
+    .OFF, .IDLE { color: #8b98a1; }
+    .DONE { color: #e3b341; }
+  </style>
 </head>
 <body>
 <main>
-  <h1>RelayPulse 四路继电器控制器</h1>
-  <div class="sub">局域网本地控制；网页修改参数后自动保存到 ESP32 NVS。</div>
+  <h1>RelayPulse 四路继电器</h1>
   <div class="grid" id="cards"></div>
-  <div class="footer">模式：关闭 / 常通 / 循环脉冲 / 单次触发。循环次数填 0 表示持续循环。</div>
 </main>
 <script>
+const modeNames = ['Off','On','Pulse','Single'];
 const cards = document.getElementById('cards');
 
-function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+async function getStatus() {
+  const res = await fetch('/api/status');
+  return res.json();
+}
+
+async function postJson(path, body) {
+  const res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  return res.json();
+}
+
+function cardHtml(ch) {
+  const cfg = ch.config;
+  return `<section class="card" data-id="${ch.id}">
+    <div class="row"><strong>通道 ${ch.id + 1}</strong><span class="status ${ch.state}">${ch.state}</span></div>
+    <div class="row"><label>模式</label><select data-field="mode">${modeNames.map((m,i)=>`<option value="${i}" ${cfg.mode===i?'selected':''}>${m}</option>`).join('')}</select></div>
+    <div class="row"><label>开启 ms</label><input data-field="onMs" type="number" min="100" value="${cfg.onMs}"></div>
+    <div class="row"><label>关闭 ms</label><input data-field="offMs" type="number" min="100" value="${cfg.offMs}"></div>
+    <div class="row"><label>循环次数</label><input data-field="cycleCount" type="number" min="0" value="${cfg.cycleCount}"></div>
+    <div class="row"><label><input type="checkbox" data-field="enabled" ${cfg.enabled?'checked':''}> 启用</label></div>
+    <div class="row">
+      <button data-action="start">启动循环</button>
+      <button data-action="single">单次</button>
+      <button data-action="on">常通</button>
+      <button data-action="off">关闭</button>
+      <button data-action="stop">停止</button>
+    </div>
+  </section>`;
+}
 
 async function refresh() {
-  const res = await fetch('/api/status');
-  const data = await res.json();
-  cards.innerHTML = '';
-  data.channels.forEach(ch => {
-    const div = document.createElement('section');
-    div.className = 'card';
-    div.innerHTML = `
-      <h2>通道 ${ch.id + 1}</h2>
-      <div class="state ${ch.outputOn ? 'on' : 'off'}">${ch.state}${ch.outputOn ? ' · 输出 ON' : ' · 输出 OFF'}，已循环 ${ch.completedCycles}</div>
-      <label>模式</label>
-      <select data-id="${ch.id}" data-field="mode">
-        <option value="0" ${ch.config.mode === 0 ? 'selected' : ''}>关闭</option>
-        <option value="1" ${ch.config.mode === 1 ? 'selected' : ''}>常通</option>
-        <option value="2" ${ch.config.mode === 2 ? 'selected' : ''}>循环脉冲</option>
-        <option value="3" ${ch.config.mode === 3 ? 'selected' : ''}>单次触发</option>
-      </select>
-      <label>开启时长（ms）</label><input type="number" min="100" max="3600000" data-id="${ch.id}" data-field="onMs" value="${ch.config.onMs}">
-      <label>关闭时长（ms）</label><input type="number" min="100" max="3600000" data-id="${ch.id}" data-field="offMs" value="${ch.config.offMs}">
-      <label>循环次数（0 = 持续）</label><input type="number" min="0" max="100000" data-id="${ch.id}" data-field="cycleCount" value="${ch.config.cycleCount}">
-      <div class="row">
-        <button data-action="save" data-id="${ch.id}">保存参数</button>
-        <button data-action="start" data-id="${ch.id}" class="secondary">启动循环</button>
-        <button data-action="single" data-id="${ch.id}" class="secondary">单次触发</button>
-        <button data-action="stop" data-id="${ch.id}" class="danger">停止</button>
-      </div>`;
-    cards.appendChild(div);
-  });
+  const data = await getStatus();
+  cards.innerHTML = data.channels.map(cardHtml).join('');
 }
 
-async function post(url, body) {
-  await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+cards.addEventListener('click', async (event) => {
+  const button = event.target.closest('button[data-action]');
+  const section = event.target.closest('.card');
+  if (!button || !section) return;
+  const id = Number(section.dataset.id);
+  await postJson('/api/action', { id, action: button.dataset.action });
   refresh();
-}
+});
 
-cards.addEventListener('click', async e => {
-  const btn = e.target.closest('button');
-  if (!btn) return;
-  const id = Number(btn.dataset.id);
-  if (btn.dataset.action === 'save') {
-    const mode = Number(document.querySelector(`select[data-id="${id}"][data-field="mode"]`).value);
-    const onMs = Number(document.querySelector(`input[data-id="${id}"][data-field="onMs"]`).value);
-    const offMs = Number(document.querySelector(`input[data-id="${id}"][data-field="offMs"]`).value);
-    const cycleCount = Number(document.querySelector(`input[data-id="${id}"][data-field="cycleCount"]`).value);
-    post('/api/config', { id, mode, onMs, offMs, cycleCount, enabled: true });
-  } else {
-    post('/api/action', { id, action: btn.dataset.action });
-  }
+cards.addEventListener('change', async (event) => {
+  const input = event.target.closest('[data-field]');
+  const section = event.target.closest('.card');
+  if (!input || !section) return;
+  const id = Number(section.dataset.id);
+  const field = input.dataset.field;
+  let value = input.value;
+  if (field === 'mode' || field === 'onMs' || field === 'offMs' || field === 'cycleCount') value = Number(value);
+  if (field === 'enabled') value = input.checked;
+  await postJson('/api/config', { id, [field]: value });
+  refresh();
 });
 
 refresh();

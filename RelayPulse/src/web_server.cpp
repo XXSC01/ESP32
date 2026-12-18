@@ -32,7 +32,7 @@ void RelayWebServer::channelJson(RelayChannel &ch, uint8_t index, String &out) {
     const ChannelConfig &cfg = ch.config();
     out += "{\"id\":";
     out += index;
-    out += ",\"state\":"";
+    out += ",\"state\":";
     switch (ch.state()) {
         case ChannelState::On: out += "ON"; break;
         case ChannelState::Off: out += "OFF"; break;
@@ -97,9 +97,16 @@ void RelayWebServer::handleConfig() {
     if (!readChannelId(doc, id)) { sendJson(false, "bad channel id"); return; }
 
     ChannelConfig cfg = channels_[id].config();
-    if (doc.containsKey("mode")) cfg.mode = static_cast<ChannelMode>(doc["mode"].as<uint8_t>());
-    if (doc.containsKey("onMs")) cfg.onMs = doc["onMs"].as<uint32_t>();
-    if (doc.containsKey("offMs")) cfg.offMs = doc["offMs"].as<uint32_t>();
+    if (doc.containsKey("mode")) {
+        uint8_t requestedMode = doc["mode"].as<uint8_t>();
+        if (requestedMode > static_cast<uint8_t>(ChannelMode::Single)) {
+            sendJson(false, "invalid mode");
+            return;
+        }
+        cfg.mode = static_cast<ChannelMode>(requestedMode);
+    }
+    if (doc.containsKey("onMs")) cfg.onMs = max<uint32_t>(doc["onMs"].as<uint32_t>(), MIN_DURATION_MS);
+    if (doc.containsKey("offMs")) cfg.offMs = max<uint32_t>(doc["offMs"].as<uint32_t>(), MIN_DURATION_MS);
     if (doc.containsKey("cycleCount")) cfg.cycleCount = doc["cycleCount"].as<uint32_t>();
     if (doc.containsKey("enabled")) cfg.enabled = doc["enabled"].as<bool>();
     channels_[id].applyConfig(cfg);

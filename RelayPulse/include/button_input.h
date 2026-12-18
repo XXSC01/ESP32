@@ -6,7 +6,6 @@
 class ChannelButton {
 public:
     void begin(int8_t pin);
-    // Returns true once on a confirmed short press.
     bool pressed();
 
 private:

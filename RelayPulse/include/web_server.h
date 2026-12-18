@@ -3,6 +3,7 @@
 
 #include <Arduino.h>
 #include <WebServer.h>
+#include <ArduinoJson.h>
 #include "relay_channel.h"
 #include "settings_store.h"
 
@@ -12,7 +13,7 @@ public:
     void handle();
 
 private:
-    WebServer server_{80};
+    WebServer server_;
     RelayChannel *channels_ = nullptr;
     SettingsStore *store_ = nullptr;
 
@@ -20,8 +21,8 @@ private:
     void handleStatus();
     void handleConfig();
     void handleAction();
+    void channelJson(RelayChannel &ch, uint8_t index, String &out);
     void sendJson(bool ok, const char *message = nullptr);
-    static void channelJson(RelayChannel &ch, uint8_t index, String &out);
 };
 
 #endif // WEB_SERVER_H

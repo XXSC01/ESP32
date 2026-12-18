@@ -7,11 +7,12 @@
 class DisplayPanel {
 public:
     void begin();
-    void render(const RelayChannel channels[4], const char *wifiStatus);
+    void render(RelayChannel channels[4], const String &wifiStatus);
 
 private:
+#if USE_OLED
     bool initialized_ = false;
-    uint32_t lastRenderSecond_ = UINT32_MAX;
+#endif
 };
 
 #endif // DISPLAY_UI_H
