@@ -1,7 +1,0 @@
-.pio/
-*.bin
-*.elf
-*.map
-__pycache__/
-*.pyc
-*.log
