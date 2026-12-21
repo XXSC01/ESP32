@@ -21,7 +21,7 @@ void StatusLight::render(TallyState state) {
     switch (state) {
         case TallyState::Available: g = true; break;
         case TallyState::Busy:      r = true; break;
-        case TallyState::Away:       r = true; g = true; break;
+        case TallyState::Away:       r = true; g = true; break;  // amber
         case TallyState::Offline:    b = true; break;
     }
     writePin(pinR_, r);

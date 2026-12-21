@@ -2,6 +2,8 @@
 #include <Arduino.h>
 #include "tally_state.h"
 
+// RGB status LED driver. Each presence state maps to a fixed colour;
+// pins that are set to -1 in config.h are ignored.
 class StatusLight {
 public:
     void begin();

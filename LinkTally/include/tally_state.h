@@ -1,6 +1,7 @@
 #pragma once
 #include <Arduino.h>
 
+// Presence state of the workstation terminal.
 enum class TallyState : uint8_t {
     Available = 0,
     Busy      = 1,
@@ -8,6 +9,8 @@ enum class TallyState : uint8_t {
     Offline   = 3
 };
 
+// Owns the presence state, the button-press counter and the last-change
+// timestamp. Network and UI layers read it; they do not mutate it directly.
 class TallyModel {
 public:
     TallyState state = TallyState::Available;
@@ -17,9 +20,9 @@ public:
     void begin();
     TallyState next() const;
     void cycle();
-    bool setState(const String& name);
+    bool setState(const String& name);          // returns false on unknown name
     const char* label() const;
-    const char* symbol() const;
+    const char* symbol() const;                // machine state name
     static const char* symbolOf(TallyState s);
     static bool nameToState(const String& name, TallyState& out);
     String toJsonPayload(const String& device, const String& ip, int rssi) const;

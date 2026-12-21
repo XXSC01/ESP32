@@ -23,8 +23,10 @@ void TallyButton::update() {
             stableLevel_ = raw;
             lastChangeMs_ = now;
             if (stableLevel_ == LOW) {
+                // Button pressed: start hold tracking.
                 longPressFired_ = false;
             } else {
+                // Released: a release without a long press is a short press.
                 if (!longPressFired_) shortEvent_ = true;
                 longPressFired_ = false;
             }
