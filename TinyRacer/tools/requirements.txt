@@ -1,0 +1,2 @@
+# TinyRacer has no third-party Python dependencies; the teleop console uses
+# only the Python standard library (socket, json, argparse).
