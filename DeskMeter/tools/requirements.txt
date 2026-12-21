@@ -1,0 +1,2 @@
+# DeskMeter has no third-party Python dependencies; the logger uses only the
+# Python standard library (socket, csv, json, argparse).
