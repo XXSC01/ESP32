@@ -52,6 +52,10 @@ void RacerNetwork::connect() {
     }
 }
 
+String RacerNetwork::ip() const {
+    return wifiReady_ ? WiFi.localIP().toString() : String("0.0.0.0");
+}
+
 void RacerNetwork::pollCommands() {
     int len = cmdUdp_.parsePacket();
     if (len <= 0) return;
