@@ -6,13 +6,38 @@ void TallyNetwork::begin(TallyModel* model) {
     connectWifi();
 
     if (wifiReady_) {
-        http_.begin(LT_HTTP_PORT);
-        registerRoutes();
-        announceUdp_.begin(0);
-        commandUdp_.begin(LT_UDP_COMMAND_PORT);
-        Serial.printf("[LinkTally] HTTP on port %d, UDP commands on %d\n",
-                       LT_HTTP_PORT, LT_UDP_COMMAND_PORT);
+        startServices();
     }
+}
+
+void TallyNetwork::startServices() {
+    http_.begin(LT_HTTP_PORT);
+    registerRoutes();
+    announceUdp_.begin(0);
+    commandUdp_.begin(LT_UDP_COMMAND_PORT);
+    Serial.printf("[LinkTally] HTTP on port %d, UDP commands on %d\n",
+                   LT_HTTP_PORT, LT_UDP_COMMAND_PORT);
+}
+
+void TallyNetwork::ensureConnected() {
+    if (wifiReady_) {
+        // A dropped association after a successful boot must be recovered.
+        if (WiFi.status() == WL_CONNECTED) return;
+        wifiReady_ = false;
+    }
+    if (WiFi.status() == WL_CONNECTED) {
+        wifiReady_ = true;
+        startServices();
+        Serial.printf("[LinkTally] reconnected, IP=%s RSSI=%d\n",
+                       WiFi.localIP().toString().c_str(), WiFi.RSSI());
+        return;
+    }
+    uint32_t now = millis();
+    if (now - lastReconnectMs_ < LT_RECONNECT_INTERVAL_MS) return;
+    lastReconnectMs_ = now;
+    WiFi.mode(WIFI_STA);
+    WiFi.begin(LT_WIFI_SSID, LT_WIFI_PASSWORD);
+    // Non-blocking: the status is checked on the next loop iteration.
 }
 
 void TallyNetwork::connectWifi() {
@@ -119,8 +144,15 @@ void TallyNetwork::pollCommands() {
     if (!wifiReady_) return;
     int len = commandUdp_.parsePacket();
     if (len <= 0) return;
-    String payload = commandUdp_.readStringUntil('\n');
+    // Read only the bytes already in the packet buffer; readStringUntil would
+    // block up to the default timeout when the sender omits the newline.
+    String payload;
+    while (commandUdp_.available()) {
+        payload += static_cast<char>(commandUdp_.read());
+    }
+    payload.trim();
     bool ok = applyCommand(payload);
+    // Reply to the sender so a remote tool can confirm the applied state.
     IPAddress sender = commandUdp_.remoteIP();
     uint16_t senderPort = commandUdp_.remotePort();
     commandUdp_.beginPacket(sender, senderPort);
@@ -130,6 +162,7 @@ void TallyNetwork::pollCommands() {
 }
 
 void TallyNetwork::loop() {
+    ensureConnected();
     if (!wifiReady_) return;
     http_.handleClient();
     pollCommands();

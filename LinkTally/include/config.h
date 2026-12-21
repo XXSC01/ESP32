@@ -23,7 +23,8 @@
 #define LT_PIN_LED_B      27
 
 // Push button pin, wired between the pin and GND; internal pull-up is used.
-#define LT_PIN_BUTTON     34
+// GPIO34-39 are input-only and have no internal pull-up, so use GPIO4.
+#define LT_PIN_BUTTON     4
 
 // Button debounce / long press timing (milliseconds).
 #define LT_DEBOUNCE_MS    30
@@ -34,3 +35,4 @@
 #define LT_UDP_ANNOUNCE_PORT  50000   // broadcast announcements go here
 #define LT_UDP_COMMAND_PORT   50001   // inbound remote commands arrive here
 #define LT_ANNOUNCE_INTERVAL_MS 5000
+#define LT_RECONNECT_INTERVAL_MS 10000

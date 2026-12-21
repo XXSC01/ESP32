@@ -25,7 +25,7 @@
 | LED 红 | GPIO 25 | 共阳/共阴按实际模组调整电平 |
 | LED 绿 | GPIO 26 | |
 | LED 蓝 | GPIO 27 | |
-| 按键 | GPIO 34 | 按键接 GND，内部上拉 |
+| 按键 | GPIO 4 | 按键接 GND，内部上拉（GPIO34-39 无内部上拉，勿用） |
 
 引脚与 Wi-Fi 凭证在 `include/config.h` 中修改。
 
