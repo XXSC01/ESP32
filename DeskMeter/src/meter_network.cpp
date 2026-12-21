@@ -4,9 +4,33 @@
 void MeterNetwork::begin() {
     connect();
     if (wifiReady_) {
-        udp_.begin(0);
-        Serial.printf("[DeskMeter] telemetry UDP port %d\n", DM_UDP_PORT);
+        startServices();
     }
+}
+
+void MeterNetwork::startServices() {
+    udp_.begin(0);
+    Serial.printf("[DeskMeter] telemetry UDP port %d\n", DM_UDP_PORT);
+}
+
+void MeterNetwork::ensureConnected() {
+    if (wifiReady_) {
+        if (WiFi.status() == WL_CONNECTED) return;
+        wifiReady_ = false;
+    }
+    if (WiFi.status() == WL_CONNECTED) {
+        wifiReady_ = true;
+        startServices();
+        Serial.printf("[DeskMeter] reconnected, IP=%s RSSI=%d\n",
+                       WiFi.localIP().toString().c_str(), WiFi.RSSI());
+        return;
+    }
+    uint32_t now = millis();
+    if (now - lastReconnectMs_ < DM_RECONNECT_INTERVAL_MS) return;
+    lastReconnectMs_ = now;
+    WiFi.mode(WIFI_STA);
+    WiFi.begin(DM_WIFI_SSID, DM_WIFI_PASSWORD);
+    // Non-blocking: the status is checked on the next loop iteration.
 }
 
 void MeterNetwork::connect() {
@@ -49,6 +73,7 @@ String MeterNetwork::telemetryJson(float tempC, int lightPct, bool fault) const 
 }
 
 void MeterNetwork::loop(float tempC, int lightPct, bool fault) {
+    ensureConnected();
     if (!wifiReady_) return;
     uint32_t now = millis();
     if (now - lastTxMs_ < DM_TELEMETRY_INTERVAL_MS) return;
