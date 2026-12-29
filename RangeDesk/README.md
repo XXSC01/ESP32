@@ -111,6 +111,8 @@ CSV 列：`uptime_ms,distance_cm,ema_cm,min_cm,max_cm,alarm,fault,samples`。
 - **PresenceDesk**：PIR 人体在位检测；本项目为主动式距离测量，不含人体感应探头。
 - **VibeDesk**：ADXL345 振动与倾角监测；本项目不含加速度计或姿态计算。
 - **PulseDeck**：电容触摸 + WS2812B LED 动画；本项目不含触摸输入或灯带动画。
+- **TinyRacer**：两轮电机小车，超声波仅用于自动避障并经 UDP 遥控；本项目为固定式
+  距离显示面板，无电机驱动、无网络，测距结果上 OLED 并走串口 CSV。
 
 ## 说明
 
