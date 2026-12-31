@@ -1,0 +1,2 @@
+# FanPilot monitor uses only the Python 3 standard library
+# (argparse, csv, json, socket, urllib). No third-party packages are needed.
