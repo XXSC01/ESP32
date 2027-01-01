@@ -1,0 +1,24 @@
+# PlatformIO build cache
+.pio/
+.pioenvs/
+.piolibdeps/
+
+# Firmware binaries and build logs
+*.bin
+*.elf
+*.map
+build.log
+firmware*.hex
+
+# Python bytecode / caches
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Editor / OS noise
+.vscode/
+.idea/
+.DS_Store
+*.swp

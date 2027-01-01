@@ -1,0 +1,3 @@
+# ParcelScale serial monitor needs pyserial for the serial port.
+# The firmware itself uses only the Arduino-ESP32 core.
+pyserial>=3.5
